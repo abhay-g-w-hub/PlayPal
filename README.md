@@ -20,19 +20,6 @@ To stop **and wipe all data**: `docker compose down -v`.
 
 > 💡 You need internet while using the app so the map tiles (OpenStreetMap) can load.
 
-### Before the demo / viva
-Sample games are created relative to today's date. To reset everything to fresh sample data (with games today, tomorrow, etc.):
-```bash
-docker compose exec api npm run seed
-```
-If the database ever has **no upcoming games**, the server also adds fresh sample games automatically when it starts.
-
-### Put the sample games around your college
-In `docker-compose.yml`, change `DEFAULT_CITY`, `DEFAULT_LAT` and `DEFAULT_LNG` (get the numbers by right-clicking your college on Google Maps), then run:
-```bash
-docker compose up --build -d
-docker compose exec api npm run seed
-```
 
 ### Sample accounts
 | Email | Password |
@@ -78,7 +65,7 @@ Other: `POST /api/auth/login`, `GET /api/config`, `GET /api/health`.
 ```
 playpal/
 ├── docker-compose.yml          # runs all 3 containers
-├── README.md / VIVA_NOTES.md
+├── README.md
 ├── server/                     # Express + MongoDB API
 │   ├── Dockerfile
 │   └── src/
