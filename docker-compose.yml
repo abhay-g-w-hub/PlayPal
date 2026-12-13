@@ -1,0 +1,48 @@
+# PlayPal - runs the whole app with one command:
+#     docker compose up --build
+# Then open http://localhost:3000
+
+services:
+  # 1. Database: official MongoDB image
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db # named volume: data survives container restarts
+    healthcheck: # lets the API wait until MongoDB is really ready
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # 2. Backend: Express + Node API, built from ./server/Dockerfile
+  api:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/playpal # "mongo" = the service name above
+      JWT_SECRET: change-this-secret-before-deploying
+      TZ: Asia/Kolkata # so sample games are created at sensible local times
+      # Map centre + where sample games are placed. Change to your college's coordinates.
+      DEFAULT_CITY: Bengaluru
+      DEFAULT_LAT: "12.9716"
+      DEFAULT_LNG: "77.5946"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "5050:5000" # optional: lets you test the API directly at http://localhost:5050/api
+
+  # 3. Frontend: React app built and served by Nginx, built from ./client/Dockerfile
+  client:
+    build: ./client
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:80" # open http://localhost:3000
+
+volumes:
+  mongo-data:
